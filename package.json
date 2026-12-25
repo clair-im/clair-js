@@ -1,0 +1,24 @@
+{
+  "name": "clair-sdk",
+  "version": "0.1.0",
+  "description": "The JavaScript and TypeScript SDK for Clair: live web data for AI agents and workflows.",
+  "license": "MIT",
+  "author": { "name": "Clair", "email": "hello@clair.im", "url": "https://clair.im" },
+  "homepage": "https://clair.im/docs",
+  "repository": { "type": "git", "url": "git+https://github.com/clair-im/clair-js.git" },
+  "bugs": { "url": "https://github.com/clair-im/clair-js/issues" },
+  "keywords": ["clair", "web data", "ai agents", "google search", "google maps", "amazon", "linkedin", "instagram", "serp", "web scraping"],
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "sideEffects": false,
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p test/tsconfig.json && node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": { "@types/node": "^20.19.0", "typescript": "^5.9.0" }
+}
