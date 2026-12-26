@@ -506,15 +506,15 @@ export abstract class Endpoints {
   /**
    * Search Results: `GET /v1/google-search`
    *
-   * One Google results page per request. Organic hits come with real destination URLs, source, date, and sitelinks. Page size is 10 organic results. next_cursor, sent back as cursor, opens the next 10 hits; page opens one directly (page 10 is start=90).
+   * One Google results page per request. Organic hits come with their address, source, date, and sitelinks. Page size is 10 organic results. next_cursor, sent back as cursor, opens the next 10 hits; page opens one directly. A search goes 3 pages deep, where Google stops showing results to visitors.
    *
    * - GET /v1/google-search
    *
    * - q is required. language is the interface language; country sets where the search is made from (default us).
    *
-   * - page is 1 to 10, default 1. Each page is one request.
+   * - page is 1 to 3, default 1. Each page is one request.
    *
-   * Response time: 6–21 s typical, 60 s limit. Page fetch.
+   * Response time: 6–25 s typical, 60 s limit. Page fetch.
    */
   readonly googleSearch = (params: t.GoogleSearchParams, options?: RequestOptions): Promise<t.GoogleSearchResponse> =>
     this.get("/v1/google-search", params, options);
@@ -683,21 +683,9 @@ export abstract class Endpoints {
       this.get("/v1/instagram/comments", params, options),
 
     /**
-     * Tagged Posts: `GET /v1/instagram/tagged`
-     *
-     * One page of about 20 posts in which other accounts tagged this one, newest first: who posted each, its caption, counts, location, and every account tagged. The listing carries no images, so cover is null. next_cursor, sent back as cursor, opens the next page.
-     *
-     * - GET /v1/instagram/tagged?username=nasa
-     *
-     * Response time: 2–8 s typical, 60 s limit. Page fetch.
-     */
-    tagged: (params: t.InstagramTaggedParams, options?: RequestOptions): Promise<t.InstagramTaggedResponse> =>
-      this.get("/v1/instagram/tagged", params, options),
-
-    /**
      * Reels Search: `GET /v1/instagram/search`
      *
-     * One page of about 20 reels matching q, as Instagram's search ranks them: each reel's caption, cover, video file, plays, likes, comments, length, location, and author. next_cursor, sent back as cursor, opens the next page.
+     * One page of up to 24 reels matching q: each reel's caption, cover, video file, likes, comments, length, location, and author, and its plays where Instagram shows them. For a keyword Instagram has no public results for, the reels are ones search engines have indexed, and their plays are null. next_cursor, sent back as cursor, opens the next page.
      *
      * - GET /v1/instagram/search?q=espresso
      *
@@ -705,25 +693,13 @@ export abstract class Endpoints {
      */
     search: (params: t.InstagramSearchParams, options?: RequestOptions): Promise<t.InstagramSearchResponse> =>
       this.get("/v1/instagram/search", params, options),
-
-    /**
-     * Contacts: `GET /v1/instagram/contact`
-     *
-     * username takes a name, @name, or an instagram.com profile link. contact holds the account's emails (its contact button first, then any in its bio), phone numbers, website, bio links, and whether it is a business account. An account that shows no email or phone returns contact: null, and that request is free. An account that is gone or never existed returns 404.
-     *
-     * - GET /v1/instagram/contact?username=bluebottle
-     *
-     * Response time: 1–5 s typical, 60 s limit. Page fetch.
-     */
-    contact: (params: t.InstagramContactParams, options?: RequestOptions): Promise<t.InstagramContactResponse> =>
-      this.get("/v1/instagram/contact", params, options),
   };
 
   readonly linkedin = {
     /**
      * Profiles: `GET /v1/linkedin/profile`
      *
-     * One profile: name, headline, about, location, photo, follower and connection counts, and the badges LinkedIn shows, with every role in experience[] (a current role has end_date null), education[], skills, certifications, and languages. Skills, certifications, the badges and profile_id are often empty or null: LinkedIn does not show them on every profile. Dates are as LinkedIn prints them, such as `Feb 2014` or `2000`. A profile that does not exist returns 404 and is not charged.
+     * One profile: name, headline, about, location, photo, follower and connection counts, with the roles in experience[] (a current role has end_date null), education[], skills, certifications, and languages. For about one person in four LinkedIn hides the work history and school names: experience[] is then empty. Skills and certifications are empty where the profile shows none, and profile_id, verified, premium, and hiring are always null. Dates are as LinkedIn prints them, such as `Feb 2014` or `2000`. A profile that does not exist returns 404 and is not charged.
      *
      * - GET /v1/linkedin/profile?profile=satyanadella
      *
@@ -781,7 +757,7 @@ export abstract class Endpoints {
     /**
      * Post Search: `GET /v1/linkedin/posts`
      *
-     * One page of ten posts matching q, newest first, each with its author, text, reaction and comment counts. posted narrows them to the last hour, day, week, month, or year. next_cursor, sent back as cursor, opens the next page.
+     * One page of up to 25 posts matching q, newest first, each with its author, text, reaction and comment counts. The posts are ones search engines have indexed, so very new or little-seen posts can be missing. posted narrows them to the last hour, day, week, month, or year. next_cursor, sent back as cursor, opens the next page.
      *
      * - GET /v1/linkedin/posts?q=data+engineering
      *
@@ -795,7 +771,7 @@ export abstract class Endpoints {
     /**
      * Company Posts: `GET /v1/linkedin/company-posts`
      *
-     * A company page's posts, newest first, ten a page, with each post's text, date, author, and reaction and comment counts. Reposts name the original author. Pages after the first leave reaction and comment counts null. A company page that does not exist returns 404 and is not charged. next_cursor, sent back as cursor, opens the next page.
+     * A company page's newest ten or so posts, with each post's text, date, author, and reaction and comment counts. Reposts name the original author. There is no next page. A company page that does not exist returns 404 and is not charged.
      *
      * - GET /v1/linkedin/company-posts?company=stripe
      *
@@ -825,7 +801,7 @@ export abstract class Endpoints {
     /**
      * Search: `GET /v1/reddit/search`
      *
-     * One page of posts matching q, searched as you wrote it (Reddit's spelling correction is off): about 7 across all of Reddit, 25 or more within a subreddit. sort and time order and narrow them as Reddit's own search does. next_cursor, sent back as cursor, opens the next page.
+     * One page of posts matching q, searched as you wrote it (Reddit's spelling correction is off): about 20, each with its title, author, score, and comment count. The results do not show a post's text or link: send post_id to Posts for those. sort and time order and narrow them as Reddit's own search does. next_cursor, sent back as cursor, opens the next page.
      *
      * - GET /v1/reddit/search?q=espresso+machine
      *
@@ -833,7 +809,7 @@ export abstract class Endpoints {
      *
      * - GET /v1/reddit/search?q=grinder&subreddit=espresso
      *
-     * Response time: 1–5 s typical, 60 s limit. Page fetch.
+     * Response time: 2–8 s typical, 60 s limit. Page fetch.
      */
     search: (params: t.RedditSearchParams, options?: RequestOptions): Promise<t.RedditSearchResponse> =>
       this.get("/v1/reddit/search", params, options),
@@ -1013,13 +989,13 @@ export abstract class Endpoints {
     /**
      * Search: `GET /v1/tiktok/search`
      *
-     * One page of 20 to 30 videos matching q, by relevance, most liked, or newest. Each video is shaped as a Video result: its description, counts, cover, sound, and author. next_cursor, sent back as cursor, opens the next page.
+     * One page of up to 20 videos matching q, by relevance, most liked, or newest. Each video is shaped as a Video result: its description, counts as they are now, cover, sound, and author. The videos are ones search engines have indexed, so very new ones can be missing, and a search ends after about 100. sort orders the videos found, likes within each page. next_cursor, sent back as cursor, opens the next page.
      *
      * - GET /v1/tiktok/search?q=espresso
      *
      * - GET /v1/tiktok/search?q=espresso&sort=date
      *
-     * Response time: 1–6 s typical, 60 s limit. Page fetch.
+     * Response time: 4–10 s typical, 60 s limit. Page fetch.
      */
     search: (params: t.TiktokSearchParams, options?: RequestOptions): Promise<t.TiktokSearchResponse> =>
       this.get("/v1/tiktok/search", params, options),
@@ -1083,13 +1059,13 @@ export abstract class Endpoints {
     /**
      * Search: `GET /v1/twitter/search`
      *
-     * One page of about 20 posts matching q. q takes X's own search operators (from:NASA, lang:en, since:2026-01-01, -filter:replies). sort picks latest or top; media keeps photos or videos only. next_cursor, sent back as cursor, opens the next page.
+     * One page of up to 25 posts matching q, each with its counts as they are now. The posts are ones search engines have indexed, so very new or little-seen posts can be missing: it is not a live feed. q takes words, "a phrase", -word, from:NASA, lang:en, since:2026-01-01, until:2026-02-01, filter:replies, and -filter:replies; another operator returns 400. sort picks latest or top; media keeps photos or videos only. next_cursor, sent back as cursor, opens the next page.
      *
      * - GET /v1/twitter/search?q=espresso
      *
      * - GET /v1/twitter/search?q=from:NASA%20moon&sort=top
      *
-     * Response time: 2–20 s typical, 60 s limit. Page fetch.
+     * Response time: 4–18 s typical, 60 s limit. Page fetch.
      */
     search: (params: t.TwitterSearchParams, options?: RequestOptions): Promise<t.TwitterSearchResponse> =>
       this.get("/v1/twitter/search", params, options),
@@ -1109,13 +1085,11 @@ export abstract class Endpoints {
     /**
      * Account Posts: `GET /v1/twitter/posts`
      *
-     * One page of about 20 of an account's posts, newest first, pinned posts marked. replies=true adds its replies to others, as its Replies tab shows them. A protected account returns an empty list. next_cursor, sent back as cursor, opens the next page.
+     * One page of about 20 of an account's posts, newest first, pinned posts marked. For some large accounts X shows only a pick of about 100 of their best posts: those come back in one page, newest first, with recent ones found through search added, and next_cursor is null. A protected account returns an empty list. next_cursor, sent back as cursor, opens the next page.
      *
      * - GET /v1/twitter/posts?username=NASA
      *
-     * - GET /v1/twitter/posts?username=NASA&replies=true
-     *
-     * Response time: 1–4 s typical, 60 s limit. Page fetch.
+     * Response time: 1–8 s typical, 60 s limit. Page fetch.
      */
     posts: (params: t.TwitterPostsParams, options?: RequestOptions): Promise<t.TwitterPostsResponse> =>
       this.get("/v1/twitter/posts", params, options),
@@ -1137,7 +1111,7 @@ export abstract class Endpoints {
     /**
      * Replies: `GET /v1/twitter/replies`
      *
-     * One page of 20 to 40 replies to a post, in the order X shows them, each a post of its own with its author and counts. next_cursor, sent back as cursor, opens the next page.
+     * The first few replies X shows under a post, in its order, each a post of its own with its author and counts. There is no next page: post.replies on Posts counts them all.
      *
      * - GET /v1/twitter/replies?post=2129651839171780983
      *
@@ -1147,37 +1121,13 @@ export abstract class Endpoints {
       this.get("/v1/twitter/replies", params, options),
 
     /**
-     * Followers: `GET /v1/twitter/followers`
-     *
-     * One page of about 70 accounts following this one, most recent followers first, each with its bio, location, and counts. A protected account returns an empty list. next_cursor, sent back as cursor, opens the next page.
-     *
-     * - GET /v1/twitter/followers?username=NASA
-     *
-     * Response time: 1–6 s typical, 60 s limit. Page fetch.
-     */
-    followers: (params: t.TwitterFollowersParams, options?: RequestOptions): Promise<t.TwitterFollowersResponse> =>
-      this.get("/v1/twitter/followers", params, options),
-
-    /**
-     * Following: `GET /v1/twitter/following`
-     *
-     * One page of about 70 accounts this one follows, most recently followed first, each with its bio, location, and counts. next_cursor, sent back as cursor, opens the next page.
-     *
-     * - GET /v1/twitter/following?username=NASA
-     *
-     * Response time: 1–6 s typical, 60 s limit. Page fetch.
-     */
-    following: (params: t.TwitterFollowingParams, options?: RequestOptions): Promise<t.TwitterFollowingResponse> =>
-      this.get("/v1/twitter/following", params, options),
-
-    /**
      * Account Search: `GET /v1/twitter/users`
      *
-     * One page of about 20 accounts matching q, as X's People search ranks them. Counts are null where X's search does not show them; Profiles has them all. next_cursor, sent back as cursor, opens the next page.
+     * One page of accounts whose name, username, or bio matches q, each with its bio and counts. The accounts are ones search engines have indexed, so small ones can be missing. There is no next page.
      *
      * - GET /v1/twitter/users?q=nasa
      *
-     * Response time: 1–5 s typical, 60 s limit. Page fetch.
+     * Response time: 3–12 s typical, 60 s limit. Page fetch.
      */
     users: (params: t.TwitterUsersParams, options?: RequestOptions): Promise<t.TwitterUsersResponse> =>
       this.get("/v1/twitter/users", params, options),

@@ -2432,7 +2432,7 @@ export type GoogleSearchParams = {
   from?: string;
   /** End of a custom date range, `YYYY-MM-DD`. */
   to?: string;
-  /** Page to open, 1 to 10. Default 1. Send `page` or `cursor`, not both. */
+  /** Page to open, 1 to 3. Default 1. Send `page` or `cursor`, not both. */
   page?: number;
   /** `next_cursor` from the previous response. Send it with the same other parameters. */
   cursor?: string;
@@ -2468,7 +2468,7 @@ export type GoogleSearchResponse = {
     position: number;
     /** Organic title. */
     title: string;
-    /** Destination URL, resolved from Google's redirect link. */
+    /** The page the result opens. When Google's redirect to it could not be followed in time, Google's own link, which opens the same page. */
     url: string;
     /** Site name Google shows, e.g. Wikipedia. */
     source: string | null;
@@ -3372,95 +3372,6 @@ export type InstagramCommentsResponse = {
   next_cursor: string | null;
 };
 
-export type InstagramTaggedParams = {
-  /** A username such as `nasa` or `@nasa`, or a link to the profile. */
-  username: string;
-  /** `next_cursor` from the previous response. Send it with the same other parameters. */
-  cursor?: string;
-};
-
-export type InstagramTaggedResponse = {
-  /** Always "instagram". */
-  engine: "instagram";
-  /** Always "social". */
-  family: "social";
-  /** The request as resolved, with defaults filled in. */
-  query: {
-    username: string;
-  };
-  /** Length of results[]. */
-  count: number;
-  /** Always null: the source does not show a total. */
-  total_results: null;
-  /** This page of results. Item shape is below. */
-  results: Array<{
-    /** Order across pages, from 1. */
-    position: number;
-    /** The post or reel's shortcode; send it to Posts or Comments. */
-    shortcode: string;
-    /** Instagram's numeric id. */
-    post_id: string;
-    /** The post or reel's page. */
-    url: string;
-    /** `photo`, `video`, `reel`, or `carousel`. */
-    type: "photo" | "video" | "reel" | "carousel" | (string & {});
-    /** The caption. */
-    caption: string;
-    /** Hashtags in the caption, without #. */
-    hashtags: Array<string>;
-    /** Accounts mentioned, without @. */
-    mentions: Array<string>;
-    /** ISO 8601 UTC. */
-    published_at: string | null;
-    /** A video's length. */
-    duration_ms: number | null;
-    /** The cover image; null where the listing has none. */
-    cover: string | null;
-    /** The video file. */
-    video_url: string | null;
-    /** Plays; null when the author hides counts. */
-    plays_count: number | null;
-    /** Likes; null when the author hides counts. */
-    likes_count: number | null;
-    /** Comments. */
-    comments_count: number | null;
-    /** Shares. */
-    shares_count: number | null;
-    /** Marked as a paid partnership. */
-    paid_partnership: boolean | null;
-    /** name, lat, lng. */
-    location: {
-      name: string;
-      lat: number | null;
-      lng: number | null;
-    } | null;
-    /** user_id, username, full_name, verified, avatar, url. */
-    author: {
-      user_id: string | null;
-      username: string;
-      full_name: string | null;
-      verified: boolean | null;
-      avatar: string | null;
-      /** Absolute URL. */
-      url: string;
-    };
-    /** Accounts tagged in it: user_id, username, full_name. */
-    tagged_users: Array<{
-      user_id: string | null;
-      username: string;
-      full_name: string | null;
-    }> | null;
-    /** audio_id, title, artist. */
-    audio: {
-      audio_id: string;
-      title: string | null;
-      artist: string | null;
-    } | null;
-  }>;
-  /** Send it back as `cursor`, with the same other parameters, for the next page. Null on the last page. */
-  next_cursor: string | null;
-};
-
 export type InstagramSearchParams = {
   /** A keyword or phrase. */
   q: string;
@@ -3513,9 +3424,9 @@ export type InstagramSearchResponse = {
     likes_count: number | null;
     /** Comments. */
     comments_count: number | null;
-    /** Shares; null where the search does not say. */
+    /** Always null: Instagram does not show shares. */
     shares_count: number | null;
-    /** Marked as a paid partnership; null where the search does not say. */
+    /** Always null: Instagram does not say in a search. */
     paid_partnership: boolean | null;
     /** name, lat, lng. */
     location: {
@@ -3548,44 +3459,6 @@ export type InstagramSearchResponse = {
   }>;
   /** Send it back as `cursor`, with the same other parameters, for the next page. Null on the last page. */
   next_cursor: string | null;
-};
-
-export type InstagramContactParams = {
-  /** The username, such as `bluebottle` or `@bluebottle`, or an instagram.com profile link. */
-  username: string;
-};
-
-export type InstagramContactResponse = {
-  /** Always "instagram". */
-  engine: "instagram";
-  /** Always "social". */
-  family: "social";
-  /** The request as resolved, with defaults filled in. */
-  query: {
-    username: string;
-  };
-  /** Null when the account shows no email or phone; the request is then free. */
-  contact: {
-    username: string;
-    full_name: string | null;
-    /** Absolute URL. */
-    url: string;
-    /** Emails on the account: its contact button first, then any in its bio. */
-    emails: Array<string>;
-    /** Phone numbers on the account, as it shows them. */
-    phones: Array<string>;
-    website: string | null;
-    /** The links in its bio. */
-    links: Array<{
-      /** Absolute URL. */
-      url: string;
-      title: string | null;
-    }>;
-    biography: string | null;
-    business_account: boolean | null;
-    verified: boolean | null;
-    private: boolean | null;
-  } | null;
 };
 
 export type LinkedinProfileParams = {
@@ -3907,8 +3780,6 @@ export type LinkedinPostsResponse = {
 export type LinkedinCompanyPostsParams = {
   /** A company page URL such as `https://www.linkedin.com/company/stripe/`, or the name in it. */
   company: string;
-  /** `next_cursor` from the previous response. Send it with the same other parameters. */
-  cursor?: string;
 };
 
 export type LinkedinCompanyPostsResponse = {
@@ -3943,12 +3814,12 @@ export type LinkedinCompanyPostsResponse = {
       url: string | null;
       image: string | null;
     };
-    /** Reactions; null on pages after the first. */
+    /** Reactions. */
     reactions_count: number | null;
-    /** Comments; null on pages after the first. */
+    /** Comments. */
     comments_count: number | null;
   }>;
-  /** Send it back as `cursor`, with the same other parameters, for the next page. Null on the last page. */
+  /** Always null: the source shows one page. */
   next_cursor: string | null;
 };
 
@@ -4937,7 +4808,7 @@ export type TiktokHashtagResponse = {
 export type TiktokSearchParams = {
   /** A keyword or phrase. */
   q: string;
-  /** `relevance`, `likes`, or `date`. Default relevance. */
+  /** `relevance`, `likes` (within each page), or `date`. Default relevance. */
   sort?: string;
   /** `next_cursor` from the previous response. Send it with the same other parameters. */
   cursor?: string;
@@ -5426,7 +5297,7 @@ export type TrustpilotCategoriesResponse = {
 };
 
 export type TwitterSearchParams = {
-  /** What to search for; X's search operators work. */
+  /** Words, `"a phrase"`, `-word`, `from:`, `lang:`, `since:`, `until:`, `filter:replies`, or `-filter:replies`. */
   q: string;
   /** `latest` or `top`. Default latest. */
   sort?: string;
@@ -5550,8 +5421,6 @@ export type TwitterProfileResponse = {
 export type TwitterPostsParams = {
   /** A username such as `NASA`, `@NASA`, or a link to the account. */
   username: string;
-  /** `true` to include its replies to others. Default false. */
-  replies?: boolean;
   /** `next_cursor` from the previous response. Send it with the same other parameters. */
   cursor?: string;
 };
@@ -5564,7 +5433,6 @@ export type TwitterPostsResponse = {
   /** The request as resolved, with defaults filled in. */
   query: {
     username: string;
-    replies: boolean;
   };
   /** Length of results[]. */
   count: number;
@@ -5689,8 +5557,6 @@ export type TwitterPostResponse = {
 export type TwitterRepliesParams = {
   /** A post id such as `2129651839171780983`, or the post's link (x.com or twitter.com). */
   post: string;
-  /** `next_cursor` from the previous response. Send it with the same other parameters. */
-  cursor?: string;
 };
 
 export type TwitterRepliesResponse = {
@@ -5761,117 +5627,13 @@ export type TwitterRepliesResponse = {
       height: number | null;
     }>;
   }>;
-  /** Send it back as `cursor`, with the same other parameters, for the next page. Null on the last page. */
-  next_cursor: string | null;
-};
-
-export type TwitterFollowersParams = {
-  /** A username such as `NASA`, `@NASA`, or a link to the account. */
-  username: string;
-  /** `next_cursor` from the previous response. Send it with the same other parameters. */
-  cursor?: string;
-};
-
-export type TwitterFollowersResponse = {
-  /** Always "twitter". */
-  engine: "twitter";
-  /** Always "social". */
-  family: "social";
-  /** The request as resolved, with defaults filled in. */
-  query: {
-    username: string;
-  };
-  /** Length of results[]. */
-  count: number;
-  /** Always null: the source does not show a total. */
-  total_results: null;
-  /** This page of results. Item shape is below. */
-  results: Array<{
-    /** Order across pages, from 1. */
-    position: number;
-    /** X's numeric account id. */
-    user_id: string | null;
-    /** The handle, without @. */
-    username: string;
-    /** The account's page on X. */
-    url: string;
-    /** The display name. */
-    name: string | null;
-    /** The bio. */
-    bio: string | null;
-    /** The location the account gives. */
-    location: string | null;
-    /** The profile picture, full size. */
-    image: string | null;
-    /** When the account was created, ISO 8601 UTC. */
-    joined_at: string | null;
-    /** Followers. */
-    followers: number | null;
-    /** Accounts it follows. */
-    following: number | null;
-    /** Shows a verified badge. */
-    verified: boolean | null;
-  }>;
-  /** Send it back as `cursor`, with the same other parameters, for the next page. Null on the last page. */
-  next_cursor: string | null;
-};
-
-export type TwitterFollowingParams = {
-  /** A username such as `NASA`, `@NASA`, or a link to the account. */
-  username: string;
-  /** `next_cursor` from the previous response. Send it with the same other parameters. */
-  cursor?: string;
-};
-
-export type TwitterFollowingResponse = {
-  /** Always "twitter". */
-  engine: "twitter";
-  /** Always "social". */
-  family: "social";
-  /** The request as resolved, with defaults filled in. */
-  query: {
-    username: string;
-  };
-  /** Length of results[]. */
-  count: number;
-  /** Always null: the source does not show a total. */
-  total_results: null;
-  /** This page of results. Item shape is below. */
-  results: Array<{
-    /** Order across pages, from 1. */
-    position: number;
-    /** X's numeric account id. */
-    user_id: string | null;
-    /** The handle, without @. */
-    username: string;
-    /** The account's page on X. */
-    url: string;
-    /** The display name. */
-    name: string | null;
-    /** The bio. */
-    bio: string | null;
-    /** The location the account gives. */
-    location: string | null;
-    /** The profile picture, full size. */
-    image: string | null;
-    /** When the account was created, ISO 8601 UTC. */
-    joined_at: string | null;
-    /** Followers. */
-    followers: number | null;
-    /** Accounts it follows. */
-    following: number | null;
-    /** Shows a verified badge. */
-    verified: boolean | null;
-  }>;
-  /** Send it back as `cursor`, with the same other parameters, for the next page. Null on the last page. */
+  /** Always null: the source shows one page. */
   next_cursor: string | null;
 };
 
 export type TwitterUsersParams = {
   /** A name or keyword. */
   q: string;
-  /** `next_cursor` from the previous response. Send it with the same other parameters. */
-  cursor?: string;
 };
 
 export type TwitterUsersResponse = {
@@ -5914,7 +5676,7 @@ export type TwitterUsersResponse = {
     /** Shows a verified badge. */
     verified: boolean | null;
   }>;
-  /** Send it back as `cursor`, with the same other parameters, for the next page. Null on the last page. */
+  /** Always null: the source shows one page. */
   next_cursor: string | null;
 };
 
